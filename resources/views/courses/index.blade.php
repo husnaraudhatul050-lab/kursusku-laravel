@@ -5,36 +5,37 @@
 @section('content')
 <div class="container mt-4">
 
-    {{-- Header: judul + subtitle sesuai tampilan lama --}}
+    {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h1>Daftar Kursus</h1>
             <small class="text-muted">Data diambil dari MySQL melalui Eloquent.</small>
         </div>
+        @if(auth()->user()->role === 'admin')
         <a href="{{ route('courses.create') }}" class="btn btn-primary">
             + Tambah Kursus
         </a>
+        @endif
     </div>
 
+    {{-- Flash message --}}
     @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
+        <div class="alert alert-success">{{ session('success') }}</div>
     @endif
 
-    {{-- Form Search & Filter (fitur dari kode teman) --}}
+    {{-- Form Search & Filter --}}
     <form method="GET" action="{{ route('courses.index') }}" class="row g-2 mb-3">
         <div class="col-md-6">
-            <input type="search" id="live-search" name="q" value="{{ $search }}"
+            <input type="search" id="live-search" name="q" value="{{ $search ?? '' }}"
                    class="form-control" placeholder="Cari kode atau nama kursus">
         </div>
         <div class="col-md-3">
             <select id="status-filter" name="status" class="form-select">
                 <option value="">Semua status</option>
-                <option value="open"   @selected($status === 'open')>Open</option>
-                <option value="closed" @selected($status === 'closed')>Closed</option>
-                <option value="draft"  @selected($status === 'draft')>Draft</option>
-                <option value="active" @selected($status === 'active')>Active</option>
+                <option value="Open"   @selected(($status ?? '') === 'Open')>Open</option>
+                <option value="Closed" @selected(($status ?? '') === 'Closed')>Closed</option>
+                <option value="Draft"  @selected(($status ?? '') === 'Draft')>Draft</option>
+                <option value="Active" @selected(($status ?? '') === 'Active')>Active</option>
             </select>
         </div>
         <div class="col-md-3 d-flex gap-2">
@@ -43,7 +44,7 @@
         </div>
     </form>
 
-    {{-- Tabel: gaya dikembalikan seperti tampilan lama (header terang, kolom lengkap) --}}
+    {{-- Tabel --}}
     <div class="table-responsive">
         <table class="table table-striped table-bordered align-middle">
             <thead class="table-light">
@@ -62,19 +63,42 @@
                     <tr>
                         <td>{{ $course->code }}</td>
                         <td>{{ $course->name }}</td>
-                        <td>Rp{{ number_format($course->biaya, 0, ',', '.') }}</td>
-                        <td>{{ $course->kuota }}</td>
-                        <td>{{ $course->mulai ? date('d/m/Y', strtotime($course->mulai)) : '-' }}</td>
-                        <td>{{ ucfirst($course->status) }}</td>
+                        {{-- PERBAIKAN: gunakan fee, bukan biaya --}}
+                        <td>Rp{{ number_format($course->fee ?? 0, 0, ',', '.') }}</td>
+                        {{-- PERBAIKAN: gunakan quota, bukan kuota --}}
+                        <td>{{ $course->quota ?? '-' }}</td>
+                        {{-- PERBAIKAN: gunakan start_date, bukan mulai --}}
+                        <td>
+                            @if($course->start_date)
+                                {{ \Carbon\Carbon::parse($course->start_date)->format('d/m/Y') }}
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td>
+                            <span class="badge
+                                @if($course->status === 'Open') bg-success
+                                @elseif($course->status === 'Closed') bg-danger
+                                @elseif($course->status === 'Draft') bg-secondary
+                                @elseif($course->status === 'Active') bg-primary
+                                @else bg-warning
+                                @endif">
+                                {{ $course->status }}
+                            </span>
+                        </td>
                         <td>
                             <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-outline-info">Detail</a>
-                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">Edit</a>
-                            <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                            </form>
+
+                            {{-- Tombol Edit & Hapus hanya untuk Admin --}}
+                            @if(auth()->user()->role === 'admin')
+                                <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty
@@ -88,7 +112,8 @@
         </table>
     </div>
 
-    {{-- Info jumlah data + Pagination (fitur dari kode teman) --}}
+    {{-- Pagination --}}
+    @if($courses instanceof \Illuminate\Pagination\LengthAwarePaginator)
     <div class="d-flex justify-content-between align-items-center mt-3">
         <small class="text-muted">
             Menampilkan {{ $courses->firstItem() ?? 0 }}–{{ $courses->lastItem() ?? 0 }}
@@ -96,6 +121,7 @@
         </small>
         {{ $courses->links() }}
     </div>
+    @endif
 
 </div>
 @endsection

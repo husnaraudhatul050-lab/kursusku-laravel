@@ -8,19 +8,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Participant extends Model
 {
+    protected $table = 'participants';
+
     protected $fillable = [
-        'name',
-        'email',
-        'phone',
+        'name',     // ✅ sesuai kolom database
+        'email',    // ✅ sesuai kolom database
+        'phone',    // ✅ sesuai kolom database
+        'foto',     // ✅ baru ditambahkan
+        'status',   // ✅ baru ditambahkan
     ];
 
-    // Relasi Participant ke Enrollment (One to Many)
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'participant_id');
     }
 
-    // Relasi Participant ke Course (Many to Many)
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(

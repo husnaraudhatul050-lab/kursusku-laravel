@@ -28,7 +28,27 @@ class UpdateCourseRequest extends FormRequest
             'fee'         => ['required', 'integer', 'min:0'],
             'quota'       => ['required', 'integer', 'between:1,500'],
             'start_date'  => ['required', 'date'],
-            'status'      => ['required', 'in:draft,open,closed'],
+            // ✅ PERBAIKAN: PascalCase + tambahkan 'Active'
+            'status'      => ['required', 'in:Open,Closed,Draft,Active'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'code.required'   => 'Kode course wajib diisi.',
+            'code.unique'     => 'Kode course sudah digunakan.',
+            'name.required'   => 'Nama course wajib diisi.',
+            'name.min'        => 'Nama course minimal 3 karakter.',
+            'fee.required'    => 'Biaya wajib diisi.',
+            'fee.integer'     => 'Biaya harus berupa angka bulat.',
+            'fee.min'         => 'Biaya tidak boleh negatif.',
+            'quota.required'  => 'Kuota wajib diisi.',
+            'quota.between'   => 'Kuota harus antara 1 sampai 500.',
+            'start_date.required' => 'Tanggal mulai wajib diisi.',
+            'start_date.date'     => 'Format tanggal tidak valid.',
+            'status.required' => 'Status wajib dipilih.',
+            'status.in'       => 'Status harus Open, Closed, Draft, atau Active.',
         ];
     }
 }

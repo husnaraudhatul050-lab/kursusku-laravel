@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request; // ← TAMBAHKAN BARIS INI
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
@@ -17,9 +17,9 @@ class CourseController extends Controller
         // 1. Ambil parameter dari URL
         $search = trim((string) $request->query('q'));
         $status = trim((string) $request->query('status'));
-        
-        // 2. Whitelist status yang valid (sesuai panduan + 'active' untuk data lama Anda)
-        $allowedStatuses = ['open', 'closed', 'draft', 'active'];
+
+        // 2. PERBAIKAN: Whitelist status SESUAI dengan nilai di database (PascalCase)
+        $allowedStatuses = ['Open', 'Closed', 'Draft', 'Active'];
 
         // 3. Query Builder
         $courses = Course::query()
@@ -34,7 +34,7 @@ class CourseController extends Controller
             })
             ->orderBy('name')
             ->paginate(10)
-            ->withQueryString(); // PENTING: agar q dan status tidak hilang saat pindah halaman
+            ->withQueryString();
 
         // 4. Kirim data ke view
         return view('courses.index', compact('courses', 'search', 'status'));
@@ -67,7 +67,7 @@ class CourseController extends Controller
     {
         $course->update($request->validated());
 
-        return to_route('courses.show', $course)
+        return to_route('courses.index')
             ->with('success', 'Kursus berhasil diperbarui.');
     }
 
